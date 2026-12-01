@@ -27,55 +27,83 @@
             <span class="admin-brand-title">Where Beauty Blooms</span>
             <span class="admin-brand-sub">Booking Admin</span>
         </div>
-        <div class="admin-badge"><i class="fas fa-lock"></i> Private</div>
+        <div class="admin-topbar-actions">
+            <div class="admin-badge">
+                <i class="fas fa-lock"></i>
+                <span id="authBadgeText">Sign in required</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small" id="signOutButton" hidden>
+                <i class="fas fa-right-from-bracket"></i> Sign out
+            </button>
+        </div>
     </header>
 
     <main class="admin-content">
-        <div class="admin-header">
-            <h1>Booking Admin</h1>
-            <p>View your nail calendar and manage every appointment in one place</p>
-        </div>
-
-        <section class="calendar-card" aria-label="Appointment calendar">
-            <div class="calendar-head">
-                <button type="button" class="calendar-nav" id="calPrev" aria-label="Previous month">
-                    <i class="fas fa-chevron-left"></i>
+        <section class="login-card" id="loginPanel" aria-labelledby="loginTitle">
+            <div class="login-card-icon"><i class="fas fa-lock"></i></div>
+            <h1 id="loginTitle">Admin sign in</h1>
+            <p>Sign in with your authorized booking account to view and manage appointments.</p>
+            <form id="adminLoginForm">
+                <label for="adminEmail">Email address</label>
+                <input id="adminEmail" type="email" name="email" autocomplete="username" required>
+                <label for="adminPassword">Password</label>
+                <input id="adminPassword" type="password" name="password" autocomplete="current-password" required>
+                <button type="submit" class="btn btn-primary" id="signInButton">
+                    <i class="fas fa-right-to-bracket"></i> Sign in
                 </button>
-                <h2 id="calTitle">Month</h2>
-                <button type="button" class="calendar-nav" id="calNext" aria-label="Next month">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
-            <div class="calendar-weekdays" aria-hidden="true">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-            </div>
-            <div class="calendar-grid" id="calendarGrid"></div>
-            <div class="calendar-legend">
-                <span><i class="legend-dot legend-dot-booking"></i> Appointment</span>
-                <span><i class="legend-dot legend-dot-today"></i> Today</span>
-            </div>
+            </form>
+            <button type="button" class="login-reset" id="resetPasswordButton">Forgot password?</button>
+            <p class="auth-message" id="authMessage" aria-live="polite" role="status"></p>
         </section>
 
-        <div class="admin-actions">
-            <div class="booking-count" id="bookingCount">
-                <i class="fas fa-calendar-check"></i> <span id="countText">0 Bookings</span>
+        <div id="adminApp" hidden>
+            <div class="admin-header">
+                <h1>Booking Admin</h1>
+                <p>View your nail calendar and manage every appointment in one place</p>
             </div>
-            <div class="admin-actions-buttons">
-                <button type="button" class="btn btn-secondary btn-small" id="filterClear" hidden>
-                    <i class="fas fa-calendar-day"></i> All dates
-                </button>
-                <button type="button" class="btn btn-primary btn-small" id="clearAll">
-                    <i class="fas fa-trash"></i> Clear All
-                </button>
-            </div>
-        </div>
 
-        <div id="bookingsList" class="bookings-container" aria-live="polite"></div>
+            <section class="calendar-card" aria-label="Appointment calendar">
+                <div class="calendar-head">
+                    <button type="button" class="calendar-nav" id="calPrev" aria-label="Previous month">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h2 id="calTitle">Month</h2>
+                    <button type="button" class="calendar-nav" id="calNext" aria-label="Next month">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="calendar-weekdays" aria-hidden="true">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+                <div class="calendar-legend">
+                    <span><i class="legend-dot legend-dot-booking"></i> Appointment</span>
+                    <span><i class="legend-dot legend-dot-today"></i> Today</span>
+                </div>
+            </section>
+
+            <div class="admin-actions">
+                <div class="booking-count" id="bookingCount">
+                    <i class="fas fa-calendar-check"></i> <span id="countText">0 Bookings</span>
+                </div>
+                <div class="admin-actions-buttons">
+                    <button type="button" class="btn btn-secondary btn-small" id="filterClear" hidden>
+                        <i class="fas fa-calendar-day"></i> All dates
+                    </button>
+                    <button type="button" class="btn btn-primary btn-small" id="clearAll">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+            </div>
+
+            <div id="bookingsList" class="bookings-container" aria-live="polite"></div>
+        </div>
     </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBuMawZjjzJum0fy9UPw3vqwfK19uSrM9w",
@@ -89,7 +117,9 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+        const auth = getAuth(app);
         const bookingsRef = ref(db, 'bookings');
+        let stopBookingsListener = null;
 
         const state = {
             bookings: [],
@@ -100,6 +130,16 @@
         };
 
         const els = {
+            loginPanel: document.getElementById('loginPanel'),
+            adminApp: document.getElementById('adminApp'),
+            loginForm: document.getElementById('adminLoginForm'),
+            email: document.getElementById('adminEmail'),
+            password: document.getElementById('adminPassword'),
+            signInButton: document.getElementById('signInButton'),
+            resetPasswordButton: document.getElementById('resetPasswordButton'),
+            signOutButton: document.getElementById('signOutButton'),
+            authBadgeText: document.getElementById('authBadgeText'),
+            authMessage: document.getElementById('authMessage'),
             list: document.getElementById('bookingsList'),
             count: document.getElementById('countText'),
             grid: document.getElementById('calendarGrid'),
@@ -296,24 +336,50 @@
             render();
         }
 
-        onValue(bookingsRef, (snapshot) => {
+        function showAuthMessage(message, tone = '') {
+            els.authMessage.textContent = message;
+            if (tone) {
+                els.authMessage.dataset.tone = tone;
+            } else {
+                delete els.authMessage.dataset.tone;
+            }
+        }
+
+        function stopWatchingBookings() {
+            if (stopBookingsListener) {
+                stopBookingsListener();
+                stopBookingsListener = null;
+            }
             state.bookings = [];
-            snapshot.forEach((child) => {
-                state.bookings.push({ id: child.key, ...child.val() });
-            });
-            state.bookings.sort((a, b) => {
-                const aKey = `${a.requestedDate || ''} ${a.requestedTime || ''}`;
-                const bKey = `${b.requestedDate || ''} ${b.requestedTime || ''}`;
-                return aKey.localeCompare(bKey);
-            });
-            state.loaded = true;
+            state.loaded = false;
             state.error = '';
+        }
+
+        function watchBookings() {
+            stopWatchingBookings();
             render();
-        }, (err) => {
-            state.loaded = true;
-            state.error = err.message;
-            render();
-        });
+
+            stopBookingsListener = onValue(bookingsRef, (snapshot) => {
+                state.bookings = [];
+                snapshot.forEach((child) => {
+                    state.bookings.push({ id: child.key, ...child.val() });
+                });
+                state.bookings.sort((a, b) => {
+                    const aKey = `${a.requestedDate || ''} ${a.requestedTime || ''}`;
+                    const bKey = `${b.requestedDate || ''} ${b.requestedTime || ''}`;
+                    return aKey.localeCompare(bKey);
+                });
+                state.loaded = true;
+                state.error = '';
+                render();
+            }, (err) => {
+                state.loaded = true;
+                state.error = err.code === 'PERMISSION_DENIED'
+                    ? 'This account is not authorized yet. Check the Firebase database rules and use the verified admin email.'
+                    : err.message;
+                render();
+            });
+        }
 
         els.grid.addEventListener('click', (event) => {
             const day = event.target.closest('.calendar-day[data-date]');
@@ -363,7 +429,92 @@
             }
         });
 
-        render();
+        els.loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const email = els.email.value.trim();
+            const password = els.password.value;
+            els.signInButton.disabled = true;
+            els.signInButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+            showAuthMessage('');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                els.password.value = '';
+            } catch (err) {
+                const message = err.code === 'auth/operation-not-allowed'
+                    ? 'Email/password sign-in is not enabled for this Firebase project yet.'
+                    : err.code === 'auth/network-request-failed'
+                        ? 'Could not connect. Check your internet connection and try again.'
+                        : 'Email or password is incorrect.';
+                showAuthMessage(message, 'error');
+            } finally {
+                els.signInButton.disabled = false;
+                els.signInButton.innerHTML = '<i class="fas fa-right-to-bracket"></i> Sign in';
+            }
+        });
+
+        els.resetPasswordButton.addEventListener('click', async () => {
+            const email = els.email.value.trim();
+            if (!email) {
+                showAuthMessage('Enter your email address first, then choose Forgot password.', 'error');
+                els.email.focus();
+                return;
+            }
+
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showAuthMessage('If an admin account exists for that address, a password reset email has been sent.', 'success');
+            } catch (err) {
+                const message = err.code === 'auth/operation-not-allowed'
+                    ? 'Email/password sign-in is not enabled for this Firebase project yet.'
+                    : 'Could not send a reset email. Check the address and try again.';
+                showAuthMessage(message, 'error');
+            }
+        });
+
+        els.signOutButton.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (err) {
+                showAuthMessage('Could not sign out. Please try again.', 'error');
+            }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                stopWatchingBookings();
+                els.loginPanel.hidden = false;
+                els.adminApp.hidden = true;
+                els.signOutButton.hidden = true;
+                els.authBadgeText.textContent = 'Sign in required';
+                return;
+            }
+
+            if (!user.emailVerified) {
+                stopWatchingBookings();
+                els.loginPanel.hidden = false;
+                els.adminApp.hidden = true;
+                els.signOutButton.hidden = true;
+                els.authBadgeText.textContent = 'Email verification required';
+
+                try {
+                    await sendEmailVerification(user);
+                    showAuthMessage(`Please verify ${user.email} using the link we just emailed, then sign in again.`, 'success');
+                } catch (err) {
+                    showAuthMessage('Your email is not verified. We could not send a verification email; check Firebase Authentication settings and try again.', 'error');
+                }
+
+                await signOut(auth);
+                return;
+            }
+
+            els.loginPanel.hidden = true;
+            els.adminApp.hidden = false;
+            els.signOutButton.hidden = false;
+            els.authBadgeText.textContent = `Signed in: ${user.email || 'admin'}`;
+            showAuthMessage('');
+            watchBookings();
+        });
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

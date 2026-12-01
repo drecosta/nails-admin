@@ -37,6 +37,106 @@ body {
     display: none !important;
 }
 
+.admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+.login-card {
+    width: min(100%, 440px);
+    margin: clamp(2rem, 8vh, 5rem) auto;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid rgba(249, 168, 212, 0.4);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 15px 50px rgba(236, 72, 153, 0.16);
+    text-align: center;
+}
+
+.login-card-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg-pink), #f3e8ff);
+    color: var(--primary);
+    font-size: 1.4rem;
+}
+
+.login-card h1 {
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    font-size: 1.6rem;
+}
+
+.login-card > p {
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+}
+
+.login-card form {
+    text-align: left;
+}
+
+.login-card label {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.login-card input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0.9rem;
+    border: 2px solid #fce7f3;
+    border-radius: 12px;
+    background: #fef7f7;
+    color: var(--text-dark);
+    font: inherit;
+}
+
+.login-card input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.1);
+}
+
+.login-card form .btn {
+    width: 100%;
+    margin-top: 1.3rem;
+}
+
+.login-reset {
+    margin-top: 1rem;
+    border: 0;
+    background: none;
+    color: var(--primary-dark);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.auth-message {
+    min-height: 1.5rem;
+    margin: 0.8rem 0 0 !important;
+    font-size: 0.9rem;
+}
+
+.auth-message[data-tone="error"] {
+    color: #b91c1c;
+}
+
+.auth-message[data-tone="success"] {
+    color: #047857;
+}
+
 /* Top bar */
 .admin-topbar {
     position: sticky;
@@ -589,6 +689,10 @@ body {
 @media (max-width: 480px) {
     .admin-brand-title {
         font-size: 1.15rem;
+    }
+
+    .admin-topbar-actions {
+        gap: 0.35rem;
     }
 
     .admin-brand-sub {
