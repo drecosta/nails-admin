@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bb-admin-pwa-v2';
+const CACHE_NAME = 'bb-admin-pwa-v3';
 const SCOPE = self.registration.scope;
 
 const CORE_ASSETS = [
@@ -10,7 +10,12 @@ const CORE_ASSETS = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-180.png',
-  'icons/favicon-32.png'
+  'icons/favicon-32.png',
+  'fonts/playfair-display.regular.ttf',
+  'fonts/playfair-display.italic.ttf',
+  'fonts/playfair-display.bold.ttf',
+  'fonts/playfair-display.bold-italic.ttf',
+  'fonts/playfair-display.black-italic.ttf'
 ].map((path) => new URL(path, SCOPE).toString());
 
 self.addEventListener('install', (event) => {

@@ -6,7 +6,7 @@
     <title>Booking Admin | Where Beauty Blooms By Megan</title>
     <meta name="description" content="Private booking admin and nail calendar for Where Beauty Blooms By Megan.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#ec4899">
+    <meta name="theme-color" content="#f5efe5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,9 +15,6 @@
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -59,9 +56,15 @@
         <div id="adminApp" hidden>
             <div class="admin-header">
                 <h1>Booking Admin</h1>
-                <p>View your nail calendar and manage every appointment in one place</p>
+                <p>Appointments, opening hours and your service menu—all in one place.</p>
             </div>
 
+            <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+                <button type="button" class="admin-tab is-active" id="bookingsTab" role="tab" aria-selected="true" aria-controls="bookingsPanel">Appointments</button>
+                <button type="button" class="admin-tab" id="settingsTab" role="tab" aria-selected="false" aria-controls="settingsPanel">Hours &amp; services</button>
+            </div>
+
+            <section class="admin-view" id="bookingsPanel" role="tabpanel" aria-labelledby="bookingsTab">
             <section class="calendar-card" aria-label="Appointment calendar">
                 <div class="calendar-head">
                     <button type="button" class="calendar-nav" id="calPrev" aria-label="Previous month">
@@ -97,12 +100,114 @@
             </div>
 
             <div id="bookingsList" class="bookings-container" aria-live="polite"></div>
+            </section>
+
+            <section class="admin-view settings-view" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
+                <div class="settings-intro">
+                    <div>
+                        <span class="settings-kicker">Your studio, your rhythm</span>
+                        <h2>Set the hours.<br><em>Shape the menu.</em></h2>
+                    </div>
+                    <p>Clients only see appointment times that fit your opening hours, service length and already-booked appointments.</p>
+                </div>
+
+                <div class="setup-notice" id="settingsNotice" role="status">
+                    <span class="setup-notice-mark" aria-hidden="true">✳</span>
+                    <p>Service times are starter estimates. Review them, set your opening days and hours, then enable online booking when you’re ready.</p>
+                </div>
+
+                <section class="settings-card" aria-labelledby="hoursTitle">
+                    <div class="settings-card-heading">
+                        <div>
+                            <span class="settings-kicker">01 / Weekly rhythm</span>
+                            <h3 id="hoursTitle">Opening hours</h3>
+                            <p>Times use your local studio time. Mark a day closed or set the hours clients may book.</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-small" id="saveHours">
+                            <i class="fas fa-check"></i> Save hours
+                        </button>
+                    </div>
+                    <div class="hours-editor" id="hoursEditor"></div>
+                </section>
+
+                <section class="settings-card" aria-labelledby="exceptionsTitle">
+                    <div class="settings-card-heading">
+                        <div>
+                            <span class="settings-kicker">02 / One-off changes</span>
+                            <h3 id="exceptionsTitle">Date exceptions</h3>
+                            <p>Close for a particular date or set different hours for that day.</p>
+                        </div>
+                    </div>
+                    <form class="exception-form" id="exceptionForm">
+                        <div class="form-group">
+                            <label for="exceptionDate">Date</label>
+                            <input id="exceptionDate" type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exceptionMode">That day</label>
+                            <select id="exceptionMode">
+                                <option value="closed">Closed</option>
+                                <option value="hours">Use special hours</option>
+                            </select>
+                        </div>
+                        <div class="exception-times" id="exceptionTimes" hidden>
+                            <div class="form-group">
+                                <label for="exceptionOpen">Opens</label>
+                                <input id="exceptionOpen" type="time" step="900" value="09:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="exceptionClose">Closes</label>
+                                <input id="exceptionClose" type="time" step="900" value="17:00">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-small">
+                            <i class="fas fa-plus"></i> Add date change
+                        </button>
+                    </form>
+                    <div class="exceptions-list" id="exceptionsList"></div>
+                </section>
+
+                <section class="settings-card" aria-labelledby="servicesTitle">
+                    <div class="settings-card-heading">
+                        <div>
+                            <span class="settings-kicker">03 / The service menu</span>
+                            <h3 id="servicesTitle">Services, prices &amp; timing</h3>
+                            <p>Update prices, names, descriptions and estimated appointment lengths. Prices are in rand.</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-small" id="saveServices">
+                            <i class="fas fa-check"></i> Save menu
+                        </button>
+                    </div>
+                    <div class="service-editor" id="serviceEditor"></div>
+                    <button type="button" class="btn btn-secondary btn-small add-service-button" id="addService">
+                        <i class="fas fa-plus"></i> Add a service
+                    </button>
+                </section>
+
+                <section class="booking-switch-card" aria-labelledby="bookingSwitchTitle">
+                    <div>
+                        <span class="settings-kicker">04 / Client bookings</span>
+                        <h3 id="bookingSwitchTitle">Online appointment requests</h3>
+                        <p id="bookingReadyNote">Keep this off while setting up your hours and service times.</p>
+                    </div>
+                    <label class="switch-control" for="bookingEnabledToggle">
+                        <span>Accept online bookings</span>
+                        <input type="checkbox" id="bookingEnabledToggle">
+                        <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                    <button type="button" class="btn btn-primary btn-small" id="saveBookingEnabled">Save booking setting</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="protectExistingBookings" hidden>
+                        <i class="fas fa-shield-halved"></i> Protect existing appointments
+                    </button>
+                    <p class="lock-migration-message" id="lockMigrationMessage" role="status" aria-live="polite"></p>
+                </section>
+            </section>
         </div>
     </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, get, update, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
         const firebaseConfig = {
@@ -119,14 +224,47 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
         const bookingsRef = ref(db, 'bookings');
-        let stopBookingsListener = null;
+        const settingsRef = ref(db, 'settings');
+        const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const CATEGORY_LABELS = {
+            hands: 'Hands & manicures',
+            extensions: 'Extensions & detail',
+            feet: 'Pedicures',
+            other: 'Other'
+        };
+        const defaultServices = {
+            luxuryHandSpa: { id: 'luxuryHandSpa', name: 'Luxury Hand Spa Treatment', description: 'Soak, scrub, aromatic massage and hand cream.', price: 200, priceUnit: '', durationMinutes: 60, category: 'hands', active: true },
+            basicManicure: { id: 'basicManicure', name: 'Basic Manicure', description: 'Cuticle care, shaping and hydration.', price: 150, priceUnit: '', durationMinutes: 45, category: 'hands', active: true },
+            gelPolishOverlay: { id: 'gelPolishOverlay', name: 'Gel Polish Overlay', description: 'A lasting colour finish on natural nails.', price: 200, priceUnit: '', durationMinutes: 60, category: 'hands', active: true },
+            rubberBaseOverlay: { id: 'rubberBaseOverlay', name: 'Rubber Base Overlay', description: 'Flexible support for natural nails.', price: 250, priceUnit: '', durationMinutes: 75, category: 'hands', active: true },
+            softGelTips: { id: 'softGelTips', name: 'Soft Gel Tips', description: 'Lightweight extensions, finished in any colour.', price: 300, priceUnit: '', durationMinutes: 90, category: 'extensions', active: true },
+            ombreSet: { id: 'ombreSet', name: 'Ombre Set', description: 'A soft gradient on natural nails.', price: 280, priceUnit: '', durationMinutes: 75, category: 'hands', active: true },
+            frenchManicure: { id: 'frenchManicure', name: 'French Manicure', description: 'A clean, timeless finish on natural nails.', price: 270, priceUnit: '', durationMinutes: 60, category: 'hands', active: true },
+            basicPedicure: { id: 'basicPedicure', name: 'Basic Pedicure', description: 'Cuticle care, shaping and hydration.', price: 150, priceUnit: '', durationMinutes: 45, category: 'feet', active: true },
+            gelPolishPedicure: { id: 'gelPolishPedicure', name: 'Gel Polish Pedicure', description: 'A polished colour finish for toes.', price: 200, priceUnit: '', durationMinutes: 60, category: 'feet', active: true },
+            polygelExtensions: { id: 'polygelExtensions', name: 'Polygel Extensions', description: 'Custom-shaped extensions with a durable finish.', price: 250, priceUnit: '', durationMinutes: 90, category: 'extensions', active: true },
+            frenchPedicure: { id: 'frenchPedicure', name: 'French Pedicure', description: 'A classic French finish on natural nails.', price: 270, priceUnit: '', durationMinutes: 60, category: 'feet', active: true },
+            frenchPedicureExtensions: { id: 'frenchPedicureExtensions', name: 'French Pedicure Extensions', description: 'French finish with extensions.', price: 280, priceUnit: '', durationMinutes: 75, category: 'feet', active: true },
+            nailArt: { id: 'nailArt', name: 'Nail Art Add-on', description: 'Hand-finished details; price is per nail.', price: 10, priceUnit: 'nail', durationMinutes: 60, category: 'hands', active: true },
+            productRemoval: { id: 'productRemoval', name: 'Product Removal', description: 'Soak-off for existing product.', price: 50, priceUnit: '', durationMinutes: 30, category: 'extensions', active: true },
+            repairs: { id: 'repairs', name: 'Nail Repair', description: 'Repair pricing is per nail.', price: 20, priceUnit: 'nail', durationMinutes: 30, category: 'extensions', active: true },
+            somethingElse: { id: 'somethingElse', name: 'Something Else', description: 'Add a note about the service you have in mind.', price: null, priceUnit: '', durationMinutes: 60, category: 'other', active: true }
+        };
+        const defaultHours = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(day => [String(day), { closed: true, open: '09:00', close: '17:00' }]));
 
         const state = {
             bookings: [],
             loaded: false,
             error: '',
             monthCursor: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-            selectedDate: null
+            selectedDate: null,
+            settings: { bookingEnabled: false, hours: defaultHours, dateOverrides: {}, services: defaultServices },
+            settingsLoaded: false,
+            settingsError: false,
+            legacyBookingCount: 0,
+            migratingLocks: false,
+            bookingsUnsubscribe: null,
+            settingsUnsubscribe: null
         };
 
         const els = {
@@ -140,6 +278,28 @@
             signOutButton: document.getElementById('signOutButton'),
             authBadgeText: document.getElementById('authBadgeText'),
             authMessage: document.getElementById('authMessage'),
+            bookingsPanel: document.getElementById('bookingsPanel'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            bookingsTab: document.getElementById('bookingsTab'),
+            settingsTab: document.getElementById('settingsTab'),
+            settingsNotice: document.getElementById('settingsNotice'),
+            hoursEditor: document.getElementById('hoursEditor'),
+            saveHours: document.getElementById('saveHours'),
+            exceptionForm: document.getElementById('exceptionForm'),
+            exceptionDate: document.getElementById('exceptionDate'),
+            exceptionMode: document.getElementById('exceptionMode'),
+            exceptionTimes: document.getElementById('exceptionTimes'),
+            exceptionOpen: document.getElementById('exceptionOpen'),
+            exceptionClose: document.getElementById('exceptionClose'),
+            exceptionsList: document.getElementById('exceptionsList'),
+            serviceEditor: document.getElementById('serviceEditor'),
+            saveServices: document.getElementById('saveServices'),
+            addService: document.getElementById('addService'),
+            bookingEnabledToggle: document.getElementById('bookingEnabledToggle'),
+            saveBookingEnabled: document.getElementById('saveBookingEnabled'),
+            bookingReadyNote: document.getElementById('bookingReadyNote'),
+            protectExistingBookings: document.getElementById('protectExistingBookings'),
+            lockMigrationMessage: document.getElementById('lockMigrationMessage'),
             list: document.getElementById('bookingsList'),
             count: document.getElementById('countText'),
             grid: document.getElementById('calendarGrid'),
@@ -149,6 +309,7 @@
             prev: document.getElementById('calPrev'),
             next: document.getElementById('calNext')
         };
+        els.exceptionDate.min = dateKey(new Date());
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -185,6 +346,316 @@
             if (status === 'confirmed') return { className: 'status-confirmed', text: 'Confirmed' };
             if (status === 'completed') return { className: 'status-completed', text: 'Completed' };
             return { className: 'status-pending', text: 'Pending' };
+        }
+
+        function normalizeSettings(value) {
+            const services = { ...defaultServices };
+            const savedServices = value?.services || {};
+            const serviceEntries = Array.isArray(savedServices)
+                ? savedServices.map(service => [service.id, service])
+                : Object.entries(savedServices);
+            serviceEntries.forEach(([id, service]) => {
+                if (!id || !service) return;
+                services[id] = { ...(services[id] || {}), ...service, id };
+                if (service.priceOnRequest === true) services[id].price = null;
+            });
+            return {
+                bookingEnabled: value?.bookingEnabled === true,
+                lockProtectionReady: value?.lockProtectionReady === true,
+                hours: { ...defaultHours, ...(value?.hours || {}) },
+                dateOverrides: value?.dateOverrides || {},
+                services
+            };
+        }
+
+        function setSettingsNotice(message, tone = '') {
+            els.settingsNotice.querySelector('p').textContent = message;
+            els.settingsNotice.dataset.tone = tone;
+        }
+
+        function renderHoursEditor() {
+            els.hoursEditor.innerHTML = DAY_NAMES.map((day, index) => {
+                const hours = state.settings.hours[String(index)] || { closed: true, open: '09:00', close: '17:00' };
+                const isClosed = hours.closed !== false;
+                return `
+                    <div class="hours-row" data-day="${index}">
+                        <strong class="hours-day">${day}</strong>
+                        <label class="hours-closed"><input type="checkbox" data-field="closed" ${isClosed ? 'checked' : ''}> Closed</label>
+                        <label class="hours-time"><span>Opens</span><input type="time" step="900" data-field="open" value="${escapeHtml(hours.open || '09:00')}" ${isClosed ? 'disabled' : ''}></label>
+                        <label class="hours-time"><span>Closes</span><input type="time" step="900" data-field="close" value="${escapeHtml(hours.close || '17:00')}" ${isClosed ? 'disabled' : ''}></label>
+                    </div>
+                `;
+            }).join('');
+
+            els.hoursEditor.querySelectorAll('.hours-row [data-field="closed"]').forEach(input => {
+                input.addEventListener('change', () => {
+                    const row = input.closest('.hours-row');
+                    row.querySelectorAll('[data-field="open"], [data-field="close"]').forEach(timeInput => {
+                        timeInput.disabled = input.checked;
+                    });
+                });
+            });
+        }
+
+        function renderExceptions() {
+            const entries = Object.entries(state.settings.dateOverrides || {}).sort(([a], [b]) => a.localeCompare(b));
+            if (!entries.length) {
+                els.exceptionsList.innerHTML = '<p class="settings-empty">No date exceptions added.</p>';
+                return;
+            }
+
+            els.exceptionsList.innerHTML = entries.map(([date, value]) => {
+                const label = value.closed
+                    ? 'Closed'
+                    : `Open ${escapeHtml(value.open || '')}–${escapeHtml(value.close || '')}`;
+                return `
+                    <div class="exception-row">
+                        <span><strong>${escapeHtml(formatDisplayDate(date))}</strong><small>${label}</small></span>
+                        <button type="button" class="icon-button" data-remove-exception="${escapeHtml(date)}" aria-label="Remove exception for ${escapeHtml(formatDisplayDate(date))}">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function serviceEditorRow(service) {
+            const id = String(service.id || `service-${Date.now()}`);
+            const price = service.price === null || service.price === undefined ? '' : service.price;
+            const category = Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, service.category)
+                ? service.category
+                : 'other';
+            return `
+                <div class="service-editor-row" data-service-id="${escapeHtml(id)}">
+                    <label class="editor-field editor-name"><span>Service name</span><input type="text" data-field="name" value="${escapeHtml(service.name || '')}" required></label>
+                    <label class="editor-field editor-description"><span>Description</span><input type="text" data-field="description" value="${escapeHtml(service.description || '')}"></label>
+                    <label class="editor-field"><span>Section</span><select data-field="category">
+                        ${Object.entries(CATEGORY_LABELS).map(([key, label]) => `<option value="${key}" ${category === key ? 'selected' : ''}>${label}</option>`).join('')}
+                    </select></label>
+                    <label class="editor-field editor-price"><span>Price · R</span><input type="number" min="0" step="5" data-field="price" value="${escapeHtml(price)}" placeholder="On request"></label>
+                    <label class="editor-field editor-unit"><span>Unit (optional)</span><input type="text" data-field="priceUnit" value="${escapeHtml(service.priceUnit || '')}" placeholder="per nail"></label>
+                    <label class="editor-field editor-duration"><span>Minutes</span><input type="number" min="15" max="480" step="15" data-field="duration" value="${escapeHtml(service.durationMinutes || 60)}" required></label>
+                    <label class="editor-active"><input type="checkbox" data-field="active" ${service.active === false ? '' : 'checked'}><span>Visible</span></label>
+                    <button type="button" class="icon-button remove-service" data-remove-service aria-label="Remove ${escapeHtml(service.name || 'service')}">×</button>
+                </div>
+            `;
+        }
+
+        function renderServiceEditor() {
+            const services = Object.values(state.settings.services || {});
+            els.serviceEditor.innerHTML = `
+                <div class="service-editor-head"><span>Service name</span><span>Description</span><span>Section</span><span>Price</span><span>Unit</span><span>Length</span><span>Visible</span><span></span></div>
+                ${services.map(serviceEditorRow).join('')}
+            `;
+            els.serviceEditor.querySelectorAll('[data-remove-service]').forEach(button => {
+                button.addEventListener('click', () => button.closest('.service-editor-row').remove());
+            });
+        }
+
+        function renderSettings() {
+            if (!state.settingsLoaded) {
+                setSettingsNotice(state.settingsError
+                    ? 'Could not load settings. Check the Firebase rules for /settings, then reload the admin page.'
+                    : 'Loading your hours and service menu…',
+                    state.settingsError ? 'error' : '');
+                return;
+            }
+
+            renderHoursEditor();
+            renderExceptions();
+            renderServiceEditor();
+            els.bookingEnabledToggle.checked = state.settings.bookingEnabled;
+            els.protectExistingBookings.hidden = state.settings.lockProtectionReady && state.legacyBookingCount === 0;
+            els.protectExistingBookings.disabled = !state.loaded || state.migratingLocks;
+            els.protectExistingBookings.textContent = state.settings.lockProtectionReady
+                ? 'Rebuild appointment protection'
+                : 'Protect existing appointments';
+            els.bookingReadyNote.textContent = !state.loaded
+                ? 'Loading appointments before checking booking protection…'
+                : state.settings.lockProtectionReady
+                    ? 'Your appointments are protected in 15-minute blocks. If a client takes a time while someone else is booking, the second request will be rejected.'
+                    : 'Before opening online booking, protect any existing appointments. This creates the time-block locks that prevent overlaps.';
+            els.lockMigrationMessage.textContent = state.legacyBookingCount
+                ? `${state.legacyBookingCount} existing appointment${state.legacyBookingCount === 1 ? '' : 's'} still need protection.`
+                : (state.settings.lockProtectionReady ? 'Existing appointments are protected.' : 'Run the protection setup once before enabling bookings.');
+            const canEnable = state.loaded && state.settings.lockProtectionReady && state.legacyBookingCount === 0 && isScheduleReady(state.settings);
+            els.bookingEnabledToggle.disabled = !state.settings.bookingEnabled && !canEnable;
+            els.saveBookingEnabled.disabled = !state.settings.bookingEnabled && !canEnable;
+
+            if (!state.loaded) {
+                setSettingsNotice('Loading existing appointments before enabling booking protection…');
+            } else if (!state.settings.lockProtectionReady) {
+                setSettingsNotice('Review the starter service lengths, set your weekly hours, then protect your existing appointments before enabling online bookings.');
+            } else if (!isScheduleReady(state.settings)) {
+                setSettingsNotice('Your booking slots are protected. Add at least one open day and an active service length before enabling online requests.');
+            } else if (state.settings.bookingEnabled) {
+                setSettingsNotice('Online bookings are open. Clients only see times that fit your hours and available service length.', 'success');
+            } else {
+                setSettingsNotice('Your schedule is ready. Enable online bookings whenever you are ready.', 'success');
+            }
+        }
+
+        function isScheduleReady(settings) {
+            const hasOpenDay = Object.values(settings.hours || {}).some(hours => {
+                if (!hours || hours.closed) return false;
+                const open = timeToMinutes(hours.open);
+                const close = timeToMinutes(hours.close);
+                return Number.isFinite(open) && Number.isFinite(close) && close > open;
+            });
+            const hasService = Object.values(settings.services || {}).some(service =>
+                service.active !== false && Number(service.durationMinutes) >= 15 && Number(service.durationMinutes) <= 480
+            );
+            return hasOpenDay && hasService;
+        }
+
+        function timeToMinutes(value) {
+            const match = /^(\d{2}):(\d{2})$/.exec(value || '');
+            return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
+        }
+
+        function makeSlotKeys(time, duration) {
+            const start = timeToMinutes(time);
+            const length = Number(duration);
+            if (!Number.isFinite(start) || !Number.isFinite(length) || length < 1) return [];
+            const firstSlot = Math.floor(start / 15) * 15;
+            const end = start + length;
+            const keys = [];
+            for (let minute = firstSlot; minute < end; minute += 15) {
+                keys.push(`${String(Math.floor(minute / 60)).padStart(2, '0')}${String(minute % 60).padStart(2, '0')}`);
+            }
+            return keys;
+        }
+
+        function durationForBooking(booking) {
+            if (Number(booking.durationMinutes) >= 15) return Number(booking.durationMinutes);
+            const legacyServiceIds = {
+                'Luxury Hand Spa Treatment (60 Min)': 'luxuryHandSpa',
+                'Basic Manicure': 'basicManicure',
+                'Gel Polish Overlay (Natural Nails)': 'gelPolishOverlay',
+                'Rubber Base Overlay (Natural Nails)': 'rubberBaseOverlay',
+                'Soft Gel Tips (Any Color)': 'softGelTips',
+                'Ombre Set (Natural Nails)': 'ombreSet',
+                'French Manicure (Natural Nails)': 'frenchManicure',
+                'Basic Pedicure': 'basicPedicure',
+                'Gel Polish Overlay Pedicure': 'gelPolishPedicure',
+                'Polygel Extensions': 'polygelExtensions',
+                'French Pedicure (Natural Nails)': 'frenchPedicure',
+                'French Pedicure (Extensions)': 'frenchPedicureExtensions',
+                'Nail Art Add On (Per Nail)': 'nailArt',
+                'Product Removal': 'productRemoval',
+                'Repairs': 'repairs'
+            };
+            const service = state.settings.services[booking.serviceId]
+                || state.settings.services[legacyServiceIds[booking.service]]
+                || Object.values(state.settings.services).find(item => item.name === booking.service);
+            return Number(service?.durationMinutes) || 60;
+        }
+
+        function collectHours() {
+            const result = {};
+            els.hoursEditor.querySelectorAll('.hours-row').forEach(row => {
+                const day = row.dataset.day;
+                const closed = row.querySelector('[data-field="closed"]').checked;
+                const open = row.querySelector('[data-field="open"]').value;
+                const close = row.querySelector('[data-field="close"]').value;
+                const openMinutes = timeToMinutes(open);
+                const closeMinutes = timeToMinutes(close);
+                if (!closed && (
+                    !open || !close ||
+                    !Number.isFinite(openMinutes) || !Number.isFinite(closeMinutes) ||
+                    closeMinutes <= openMinutes ||
+                    openMinutes % 15 !== 0 || closeMinutes % 15 !== 0
+                )) {
+                    throw new Error(`Check the opening and closing times for ${DAY_NAMES[Number(day)]}.`);
+                }
+                result[day] = { closed, open, close };
+            });
+            return result;
+        }
+
+        function collectServices() {
+            const services = {};
+            els.serviceEditor.querySelectorAll('.service-editor-row').forEach(row => {
+                const id = row.dataset.serviceId;
+                const name = row.querySelector('[data-field="name"]').value.trim();
+                const description = row.querySelector('[data-field="description"]').value.trim();
+                const category = row.querySelector('[data-field="category"]').value;
+                const priceValue = row.querySelector('[data-field="price"]').value.trim();
+                const durationMinutes = Number(row.querySelector('[data-field="duration"]').value);
+                const active = row.querySelector('[data-field="active"]').checked;
+                if (!name) throw new Error('Every service needs a name.');
+                if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480 || durationMinutes % 15 !== 0) {
+                    throw new Error(`Set a 15-minute increment between 15 and 480 minutes for “${name}”.`);
+                }
+                const price = priceValue === '' ? null : Number(priceValue);
+                if (price !== null && (!Number.isFinite(price) || price < 0)) {
+                    throw new Error(`Check the price for “${name}”.`);
+                }
+                services[id] = {
+                    id,
+                    name,
+                    bookingLabel: name,
+                    description,
+                    category,
+                    price,
+                    priceOnRequest: price === null,
+                    priceUnit: row.querySelector('[data-field="priceUnit"]').value.trim(),
+                    durationMinutes,
+                    active
+                };
+            });
+            if (!Object.values(services).some(service => service.active)) {
+                throw new Error('Keep at least one service visible to clients.');
+            }
+            return services;
+        }
+
+        async function protectExistingAppointments() {
+            if (!state.loaded || state.migratingLocks) return;
+            if (!confirm('Pause online booking, rebuild the time-block protection from all existing appointments, then leave online booking off until you turn it back on?')) return;
+
+            state.migratingLocks = true;
+            els.protectExistingBookings.disabled = true;
+            els.lockMigrationMessage.textContent = 'Pausing bookings and protecting existing appointment times…';
+            try {
+                await update(ref(db), {
+                    'settings/bookingEnabled': false,
+                    'settings/lockProtectionReady': false,
+                    appointmentLocks: null
+                });
+
+                const snapshot = await get(bookingsRef);
+                const bookings = [];
+                snapshot.forEach(child => bookings.push({ ...child.val(), id: child.key }));
+                const updates = { 'settings/lockProtectionReady': true };
+
+                bookings.forEach(booking => {
+                    if (!booking.requestedDate || !booking.requestedTime) {
+                        throw new Error(`Booking ${booking.id} is missing a date or time. Fix or remove it before enabling online booking.`);
+                    }
+                    const duration = durationForBooking(booking);
+                    const slotKeys = makeSlotKeys(booking.requestedTime, duration);
+                    if (!slotKeys.length) throw new Error(`Could not calculate protected time for booking ${booking.id}.`);
+                    updates[`bookings/${booking.id}/durationMinutes`] = duration;
+                    updates[`bookings/${booking.id}/slotKeys`] = slotKeys;
+                    slotKeys.forEach(key => {
+                        updates[`appointmentLocks/${booking.requestedDate}/${key}`] = true;
+                    });
+                });
+
+                await update(ref(db), updates);
+                state.settings.bookingEnabled = false;
+                state.settings.lockProtectionReady = true;
+                state.legacyBookingCount = 0;
+                renderSettings();
+                els.lockMigrationMessage.textContent = `${bookings.length} existing appointment${bookings.length === 1 ? '' : 's'} protected. Online bookings remain off until you enable them.`;
+                setSettingsNotice('Existing appointment times are protected. Review your hours and service lengths, then enable online bookings when ready.', 'success');
+            } catch (error) {
+                console.error('Could not protect existing appointments:', error);
+                els.lockMigrationMessage.textContent = error.message || 'Could not protect existing appointments.';
+                setSettingsNotice(error.message || 'Could not protect existing appointments. Please try again.', 'error');
+            } finally {
+                state.migratingLocks = false;
+                els.protectExistingBookings.disabled = state.settings.lockProtectionReady;
+            }
         }
 
         function renderCalendar() {
@@ -264,6 +735,10 @@
                 const submitted = booking.submittedAt && !Number.isNaN(Date.parse(booking.submittedAt))
                     ? new Date(booking.submittedAt).toLocaleString()
                     : '—';
+                const duration = Number(booking.durationMinutes);
+                const price = booking.quotedPrice === null || booking.quotedPrice === undefined
+                    ? '—'
+                    : `R ${Number(booking.quotedPrice).toLocaleString('en-ZA')}`;
 
                 return `
                     <article class="booking-card">
@@ -291,6 +766,14 @@
                             <div class="booking-detail">
                                 <span class="booking-detail-label"><i class="fas fa-spa"></i> Service</span>
                                 <span class="booking-detail-value">${escapeHtml(booking.service || '—')}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <span class="booking-detail-label"><i class="fas fa-hourglass-half"></i> Reserved</span>
+                                <span class="booking-detail-value">${Number.isFinite(duration) && duration > 0 ? `${duration} minutes` : '—'}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <span class="booking-detail-label"><i class="fas fa-tag"></i> At booking</span>
+                                <span class="booking-detail-value">${escapeHtml(price)}</span>
                             </div>
                             <div class="booking-detail">
                                 <span class="booking-detail-label"><i class="fas fa-paper-plane"></i> Submitted</span>
@@ -346,38 +829,68 @@
         }
 
         function stopWatchingBookings() {
-            if (stopBookingsListener) {
-                stopBookingsListener();
-                stopBookingsListener = null;
+            if (state.bookingsUnsubscribe) {
+                state.bookingsUnsubscribe();
+                state.bookingsUnsubscribe = null;
             }
             state.bookings = [];
             state.loaded = false;
             state.error = '';
+            state.legacyBookingCount = 0;
         }
 
         function watchBookings() {
             stopWatchingBookings();
             render();
 
-            stopBookingsListener = onValue(bookingsRef, (snapshot) => {
+            state.bookingsUnsubscribe = onValue(bookingsRef, (snapshot) => {
                 state.bookings = [];
                 snapshot.forEach((child) => {
-                    state.bookings.push({ id: child.key, ...child.val() });
+                    state.bookings.push({ ...child.val(), id: child.key });
                 });
                 state.bookings.sort((a, b) => {
                     const aKey = `${a.requestedDate || ''} ${a.requestedTime || ''}`;
                     const bKey = `${b.requestedDate || ''} ${b.requestedTime || ''}`;
                     return aKey.localeCompare(bKey);
                 });
+                state.legacyBookingCount = state.bookings.filter(booking =>
+                    !Array.isArray(booking.slotKeys) || !Number(booking.durationMinutes)
+                ).length;
                 state.loaded = true;
                 state.error = '';
                 render();
+                if (state.settingsLoaded) renderSettings();
             }, (err) => {
                 state.loaded = true;
                 state.error = err.code === 'PERMISSION_DENIED'
                     ? 'This account is not authorized yet. Check the Firebase database rules and use the verified admin email.'
                     : err.message;
                 render();
+                if (state.settingsLoaded) renderSettings();
+            });
+        }
+
+        function stopWatchingSettings() {
+            if (state.settingsUnsubscribe) {
+                state.settingsUnsubscribe();
+                state.settingsUnsubscribe = null;
+            }
+            state.settingsLoaded = false;
+        }
+
+        function watchSettings() {
+            stopWatchingSettings();
+            state.settingsError = false;
+            state.settingsUnsubscribe = onValue(settingsRef, snapshot => {
+                state.settings = normalizeSettings(snapshot.val());
+                state.settingsLoaded = true;
+                state.settingsError = false;
+                renderSettings();
+            }, error => {
+                state.settingsLoaded = false;
+                state.settingsError = true;
+                setSettingsNotice('Could not load settings. Check the Firebase rules for /settings, then reload the admin page.', 'error');
+                console.error('Could not load admin settings:', error);
             });
         }
 
@@ -399,11 +912,15 @@
 
         els.clearAll.addEventListener('click', async () => {
             if (!state.bookings.length) return;
-            if (!confirm('Clear all bookings? This cannot be undone.')) return;
+            if (!confirm('Delete every booking and release all reserved appointment times? This cannot be undone.')) return;
             try {
-                await remove(bookingsRef);
+                await update(ref(db), {
+                    bookings: null,
+                    appointmentLocks: null,
+                    'settings/lockProtectionReady': true
+                });
             } catch (err) {
-                alert('Could not clear bookings: ' + err.message);
+                alert('Could not clear bookings and appointment locks: ' + err.message);
             }
         });
 
@@ -419,7 +936,17 @@
             button.disabled = true;
             try {
                 if (action === 'delete') {
-                    await remove(ref(db, `bookings/${id}`));
+                    const booking = state.bookings.find(item => item.id === id);
+                    const updates = { [`bookings/${id}`]: null };
+                    const slotKeys = Array.isArray(booking?.slotKeys)
+                        ? booking.slotKeys
+                        : makeSlotKeys(booking?.requestedTime, durationForBooking(booking || {}));
+                    if (booking?.requestedDate) {
+                        slotKeys.forEach(key => {
+                            updates[`appointmentLocks/${booking.requestedDate}/${key}`] = null;
+                        });
+                    }
+                    await update(ref(db), updates);
                 } else {
                     await update(ref(db, `bookings/${id}`), { status: action });
                 }
@@ -428,6 +955,127 @@
                 button.disabled = false;
             }
         });
+
+        function selectAdminPanel(panel) {
+            const showSettings = panel === 'settings';
+            els.bookingsPanel.hidden = showSettings;
+            els.settingsPanel.hidden = !showSettings;
+            els.bookingsTab.classList.toggle('is-active', !showSettings);
+            els.settingsTab.classList.toggle('is-active', showSettings);
+            els.bookingsTab.setAttribute('aria-selected', String(!showSettings));
+            els.settingsTab.setAttribute('aria-selected', String(showSettings));
+            if (showSettings) renderSettings();
+        }
+
+        els.bookingsTab.addEventListener('click', () => selectAdminPanel('bookings'));
+        els.settingsTab.addEventListener('click', () => selectAdminPanel('settings'));
+
+        els.saveHours.addEventListener('click', async () => {
+            try {
+                const hours = collectHours();
+                await update(ref(db, 'settings'), { hours });
+                setSettingsNotice('Opening hours saved. Existing appointments remain reserved, even if you later change your hours.', 'success');
+            } catch (error) {
+                setSettingsNotice(error.message || 'Could not save your opening hours.', 'error');
+            }
+        });
+
+        els.exceptionMode.addEventListener('change', () => {
+            els.exceptionTimes.hidden = els.exceptionMode.value !== 'hours';
+        });
+
+        els.exceptionForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const date = els.exceptionDate.value;
+            if (!date) return;
+            let exception;
+            if (els.exceptionMode.value === 'closed') {
+                exception = { closed: true };
+            } else {
+                const open = els.exceptionOpen.value;
+                const close = els.exceptionClose.value;
+                const openMinutes = timeToMinutes(open);
+                const closeMinutes = timeToMinutes(close);
+                if (!open || !close || closeMinutes <= openMinutes || openMinutes % 15 !== 0 || closeMinutes % 15 !== 0) {
+                    setSettingsNotice('Set special opening and closing times in 15-minute increments, with closing later than opening.', 'error');
+                    return;
+                }
+                exception = { closed: false, open, close };
+            }
+
+            try {
+                await update(ref(db, 'settings/dateOverrides'), { [date]: exception });
+                els.exceptionDate.value = '';
+                setSettingsNotice('Date exception saved. Any existing appointments on that date stay reserved.', 'success');
+            } catch (error) {
+                setSettingsNotice('Could not save that date exception. Check the Firebase rules and try again.', 'error');
+            }
+        });
+
+        els.exceptionsList.addEventListener('click', async event => {
+            const button = event.target.closest('button[data-remove-exception]');
+            if (!button) return;
+            const date = button.dataset.removeException;
+            try {
+                await remove(ref(db, `settings/dateOverrides/${date}`));
+                setSettingsNotice('Date exception removed.', 'success');
+            } catch (error) {
+                setSettingsNotice('Could not remove that date exception.', 'error');
+            }
+        });
+
+        els.saveServices.addEventListener('click', async () => {
+            try {
+                const services = collectServices();
+                await update(ref(db, 'settings'), { services });
+                setSettingsNotice('Service menu, prices and appointment lengths saved.', 'success');
+            } catch (error) {
+                setSettingsNotice(error.message || 'Could not save the service menu.', 'error');
+            }
+        });
+
+        els.addService.addEventListener('click', () => {
+            const id = `custom-${Date.now()}`;
+            els.serviceEditor.insertAdjacentHTML('beforeend', serviceEditorRow({
+                id,
+                name: 'New service',
+                description: '',
+                category: 'other',
+                price: null,
+                priceUnit: '',
+                durationMinutes: 60,
+                active: true
+            }));
+        });
+
+        els.serviceEditor.addEventListener('click', event => {
+            const button = event.target.closest('[data-remove-service]');
+            if (button) button.closest('.service-editor-row').remove();
+        });
+
+        els.saveBookingEnabled.addEventListener('click', async () => {
+            const enabled = els.bookingEnabledToggle.checked;
+            if (enabled && (!state.loaded || state.legacyBookingCount > 0 || !state.settings.lockProtectionReady || !isScheduleReady(state.settings))) {
+                els.bookingEnabledToggle.checked = false;
+                renderSettings();
+                setSettingsNotice('Protect existing appointments, save at least one open day, and check active service lengths before enabling online bookings.', 'error');
+                return;
+            }
+
+            try {
+                await update(ref(db, 'settings'), { bookingEnabled: enabled });
+                state.settings.bookingEnabled = enabled;
+                renderSettings();
+                setSettingsNotice(enabled
+                    ? 'Online booking is now open. Clients will only see unreserved appointment times.'
+                    : 'Online booking is paused. Existing appointments are still protected.', 'success');
+            } catch (error) {
+                renderSettings();
+                setSettingsNotice('Could not change the online booking setting. Check the Firebase rules and try again.', 'error');
+            }
+        });
+
+        els.protectExistingBookings.addEventListener('click', protectExistingAppointments);
 
         els.loginForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -483,6 +1131,7 @@
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 stopWatchingBookings();
+                stopWatchingSettings();
                 els.loginPanel.hidden = false;
                 els.adminApp.hidden = true;
                 els.signOutButton.hidden = true;
@@ -492,6 +1141,7 @@
 
             if (!user.emailVerified) {
                 stopWatchingBookings();
+                stopWatchingSettings();
                 els.loginPanel.hidden = false;
                 els.adminApp.hidden = true;
                 els.signOutButton.hidden = true;
@@ -514,6 +1164,7 @@
             els.authBadgeText.textContent = `Signed in: ${user.email || 'admin'}`;
             showAuthMessage('');
             watchBookings();
+            watchSettings();
         });
 
         if ('serviceWorker' in navigator) {
