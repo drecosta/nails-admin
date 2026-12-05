@@ -172,7 +172,7 @@
                         <div>
                             <span class="settings-kicker">03 / The service menu</span>
                             <h3 id="servicesTitle">Services, prices &amp; timing</h3>
-                            <p>Update prices, names, descriptions and estimated appointment lengths. Prices are in rand.</p>
+                            <p>Update prices, names, descriptions and estimated appointment lengths. Reservations round up to the next 15-minute block. Prices are in rand.</p>
                         </div>
                         <button type="button" class="btn btn-primary btn-small" id="saveServices">
                             <i class="fas fa-check"></i> Save menu
@@ -432,7 +432,7 @@
                     </select></label>
                     <label class="editor-field editor-price"><span>Price · R</span><input type="number" min="0" step="5" data-field="price" value="${escapeHtml(price)}" placeholder="On request"></label>
                     <label class="editor-field editor-unit"><span>Unit (optional)</span><input type="text" data-field="priceUnit" value="${escapeHtml(service.priceUnit || '')}" placeholder="per nail"></label>
-                    <label class="editor-field editor-duration"><span>Minutes</span><input type="number" min="15" max="480" step="15" data-field="duration" value="${escapeHtml(service.durationMinutes || 60)}" required></label>
+                    <label class="editor-field editor-duration"><span>Minutes</span><input type="number" min="15" max="480" step="5" data-field="duration" value="${escapeHtml(service.durationMinutes || 60)}" required></label>
                     <label class="editor-active"><input type="checkbox" data-field="active" ${service.active === false ? '' : 'checked'}><span>Visible</span></label>
                     <button type="button" class="icon-button remove-service" data-remove-service aria-label="Remove ${escapeHtml(service.name || 'service')}">×</button>
                 </div>
@@ -582,8 +582,8 @@
                 const durationMinutes = Number(row.querySelector('[data-field="duration"]').value);
                 const active = row.querySelector('[data-field="active"]').checked;
                 if (!name || name.length > 120) throw new Error('Every service needs a name no longer than 120 characters.');
-                if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480 || durationMinutes % 15 !== 0) {
-                    throw new Error(`Set a 15-minute increment between 15 and 480 minutes for “${name}”.`);
+                if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480) {
+                    throw new Error(`Set a whole-number appointment length between 15 and 480 minutes for “${name}”.`);
                 }
                 const price = priceValue === '' ? null : Number(priceValue);
                 if (price !== null && (!Number.isFinite(price) || price < 0)) {
