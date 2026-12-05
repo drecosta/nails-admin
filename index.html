@@ -55,8 +55,13 @@
 
         <div id="adminApp" hidden>
             <div class="admin-header">
-                <h1>Booking Admin</h1>
-                <p>Appointments, opening hours and your service menu—all in one place.</p>
+                <div class="admin-header-copy">
+                    <h1>Booking Admin</h1>
+                    <p>Appointments, opening hours and your service menu—all in one place.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-small settings-shortcut" id="settingsShortcut">
+                    <i class="fas fa-clock"></i> Set opening hours
+                </button>
             </div>
 
             <div class="admin-tabs" role="tablist" aria-label="Admin sections">
@@ -306,6 +311,7 @@
             settingsPanel: document.getElementById('settingsPanel'),
             bookingsTab: document.getElementById('bookingsTab'),
             settingsTab: document.getElementById('settingsTab'),
+            settingsShortcut: document.getElementById('settingsShortcut'),
             settingsNotice: document.getElementById('settingsNotice'),
             hoursEditor: document.getElementById('hoursEditor'),
             saveHours: document.getElementById('saveHours'),
@@ -1030,6 +1036,10 @@
 
         els.bookingsTab.addEventListener('click', () => selectAdminPanel('bookings'));
         els.settingsTab.addEventListener('click', () => selectAdminPanel('settings'));
+        els.settingsShortcut.addEventListener('click', () => {
+            selectAdminPanel('settings');
+            els.settingsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
 
         els.applyHoursPreset.addEventListener('click', () => {
             const presets = {
@@ -1240,6 +1250,9 @@
             showAuthMessage('');
             watchBookings();
             watchSettings();
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                selectAdminPanel('settings');
+            }
         });
 
         if ('serviceWorker' in navigator) {
