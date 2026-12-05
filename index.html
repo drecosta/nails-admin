@@ -121,11 +121,17 @@
                         <div>
                             <span class="settings-kicker">01 / Weekly rhythm</span>
                             <h3 id="hoursTitle">Opening hours</h3>
-                            <p>Times use your local studio time. Mark a day closed or set the hours clients may book.</p>
+                            <p>Switch on the days you work, then choose when you open and close. Times use your local studio time.</p>
                         </div>
                         <button type="button" class="btn btn-primary btn-small" id="saveHours">
                             <i class="fas fa-check"></i> Save hours
                         </button>
+                    </div>
+                    <div class="hours-presets" aria-label="Quick opening hour presets">
+                        <span>Quick set</span>
+                        <button type="button" class="preset-button" id="presetWeekdays">Mon–Fri · 9 am–3 pm</button>
+                        <button type="button" class="preset-button" id="presetMondaySaturday">Mon–Sat · 9 am–3 pm</button>
+                        <button type="button" class="preset-button preset-button-quiet" id="presetClosed">Close all days</button>
                     </div>
                     <div class="hours-editor" id="hoursEditor"></div>
                 </section>
@@ -225,7 +231,15 @@
         const auth = getAuth(app);
         const bookingsRef = ref(db, 'bookings');
         const settingsRef = ref(db, 'settings');
-        const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const DAY_ROWS = [
+            { index: 1, name: 'Monday' },
+            { index: 2, name: 'Tuesday' },
+            { index: 3, name: 'Wednesday' },
+            { index: 4, name: 'Thursday' },
+            { index: 5, name: 'Friday' },
+            { index: 6, name: 'Saturday' },
+            { index: 0, name: 'Sunday' }
+        ];
         const CATEGORY_LABELS = {
             hands: 'Hands & manicures',
             extensions: 'Extensions & detail',
@@ -285,6 +299,9 @@
             settingsNotice: document.getElementById('settingsNotice'),
             hoursEditor: document.getElementById('hoursEditor'),
             saveHours: document.getElementById('saveHours'),
+            presetWeekdays: document.getElementById('presetWeekdays'),
+            presetMondaySaturday: document.getElementById('presetMondaySaturday'),
+            presetClosed: document.getElementById('presetClosed'),
             exceptionForm: document.getElementById('exceptionForm'),
             exceptionDate: document.getElementById('exceptionDate'),
             exceptionMode: document.getElementById('exceptionMode'),
@@ -374,27 +391,48 @@
         }
 
         function renderHoursEditor() {
-            els.hoursEditor.innerHTML = DAY_NAMES.map((day, index) => {
-                const hours = state.settings.hours[String(index)] || { closed: true, open: '09:00', close: '17:00' };
-                const isClosed = hours.closed !== false;
+            els.hoursEditor.innerHTML = DAY_ROWS.map(({ index, name }) => {
+                const hours = state.settings.hours[String(index)] || { closed: true, open: '09:00', close: '15:00' };
+                const isOpen = hours.closed === false;
                 return `
-                    <div class="hours-row" data-day="${index}">
-                        <strong class="hours-day">${day}</strong>
-                        <label class="hours-closed"><input type="checkbox" data-field="closed" ${isClosed ? 'checked' : ''}> Closed</label>
-                        <label class="hours-time"><span>Opens</span><input type="time" step="900" data-field="open" value="${escapeHtml(hours.open || '09:00')}" ${isClosed ? 'disabled' : ''}></label>
-                        <label class="hours-time"><span>Closes</span><input type="time" step="900" data-field="close" value="${escapeHtml(hours.close || '17:00')}" ${isClosed ? 'disabled' : ''}></label>
+                    <div class="hours-row ${isOpen ? 'is-open' : ''}" data-day="${index}">
+                        <div class="hours-day-wrap">
+                            <strong class="hours-day">${name}</strong>
+                            <span class="hours-status" data-day-status>${isOpen ? 'Open' : 'Closed'}</span>
+                        </div>
+                        <label class="hours-open-toggle"><input type="checkbox" data-field="openDay" ${isOpen ? 'checked' : ''}><span>Open</span></label>
+                        <label class="hours-time"><span>Opens</span><input type="time" step="900" data-field="open" value="${escapeHtml(hours.open || '09:00')}" ${isOpen ? '' : 'disabled'}></label>
+                        <label class="hours-time"><span>Closes</span><input type="time" step="900" data-field="close" value="${escapeHtml(hours.close || '15:00')}" ${isOpen ? '' : 'disabled'}></label>
                     </div>
                 `;
             }).join('');
 
-            els.hoursEditor.querySelectorAll('.hours-row [data-field="closed"]').forEach(input => {
+            els.hoursEditor.querySelectorAll('.hours-row [data-field="openDay"]').forEach(input => {
                 input.addEventListener('change', () => {
                     const row = input.closest('.hours-row');
+                    row.classList.toggle('is-open', input.checked);
+                    row.querySelector('[data-day-status]').textContent = input.checked ? 'Open' : 'Closed';
                     row.querySelectorAll('[data-field="open"], [data-field="close"]').forEach(timeInput => {
-                        timeInput.disabled = input.checked;
+                        timeInput.disabled = !input.checked;
                     });
                 });
             });
+        }
+
+        function applyHoursPreset(openDays) {
+            els.hoursEditor.querySelectorAll('.hours-row').forEach(row => {
+                const shouldOpen = openDays.includes(Number(row.dataset.day));
+                const toggle = row.querySelector('[data-field="openDay"]');
+                toggle.checked = shouldOpen;
+                row.classList.toggle('is-open', shouldOpen);
+                row.querySelector('[data-day-status]').textContent = shouldOpen ? 'Open' : 'Closed';
+                row.querySelector('[data-field="open"]').value = '09:00';
+                row.querySelector('[data-field="close"]').value = '15:00';
+                row.querySelectorAll('[data-field="open"], [data-field="close"]').forEach(input => {
+                    input.disabled = !shouldOpen;
+                });
+            });
+            setSettingsNotice('Quick hours selected. Review the days and times, then choose Save hours.', 'success');
         }
 
         function renderExceptions() {
@@ -553,20 +591,21 @@
             const result = {};
             els.hoursEditor.querySelectorAll('.hours-row').forEach(row => {
                 const day = row.dataset.day;
-                const closed = row.querySelector('[data-field="closed"]').checked;
+                const isOpen = row.querySelector('[data-field="openDay"]').checked;
                 const open = row.querySelector('[data-field="open"]').value;
                 const close = row.querySelector('[data-field="close"]').value;
                 const openMinutes = timeToMinutes(open);
                 const closeMinutes = timeToMinutes(close);
-                if (!closed && (
+                if (isOpen && (
                     !open || !close ||
                     !Number.isFinite(openMinutes) || !Number.isFinite(closeMinutes) ||
                     closeMinutes <= openMinutes ||
                     openMinutes % 15 !== 0 || closeMinutes % 15 !== 0
                 )) {
-                    throw new Error(`Check the opening and closing times for ${DAY_NAMES[Number(day)]}.`);
+                    const dayName = DAY_ROWS.find(item => item.index === Number(day))?.name || 'this day';
+                    throw new Error(`Check the opening and closing times for ${dayName}.`);
                 }
-                result[day] = { closed, open, close };
+                result[day] = { closed: !isOpen, open, close };
             });
             return result;
         }
@@ -969,6 +1008,10 @@
 
         els.bookingsTab.addEventListener('click', () => selectAdminPanel('bookings'));
         els.settingsTab.addEventListener('click', () => selectAdminPanel('settings'));
+
+        els.presetWeekdays.addEventListener('click', () => applyHoursPreset([1, 2, 3, 4, 5]));
+        els.presetMondaySaturday.addEventListener('click', () => applyHoursPreset([1, 2, 3, 4, 5, 6]));
+        els.presetClosed.addEventListener('click', () => applyHoursPreset([]));
 
         els.saveHours.addEventListener('click', async () => {
             try {
