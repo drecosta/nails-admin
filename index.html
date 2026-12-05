@@ -581,7 +581,7 @@
                 const priceValue = row.querySelector('[data-field="price"]').value.trim();
                 const durationMinutes = Number(row.querySelector('[data-field="duration"]').value);
                 const active = row.querySelector('[data-field="active"]').checked;
-                if (!name) throw new Error('Every service needs a name.');
+                if (!name || name.length > 120) throw new Error('Every service needs a name no longer than 120 characters.');
                 if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480 || durationMinutes % 15 !== 0) {
                     throw new Error(`Set a 15-minute increment between 15 and 480 minutes for “${name}”.`);
                 }
