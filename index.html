@@ -531,24 +531,28 @@
             els.protectExistingBookings.textContent = state.settings.lockProtectionReady
                 ? 'Rebuild appointment protection'
                 : 'Protect existing appointments';
-            els.bookingReadyNote.textContent = !state.loaded
-                ? 'Loading appointments before checking booking protection…'
-                : state.settings.lockProtectionReady
-                    ? 'Your appointments are protected in 15-minute blocks. If a client takes a time while someone else is booking, the second request will be rejected.'
-                    : 'Before opening online booking, protect any existing appointments. This creates the time-block locks that prevent overlaps.';
+            const activationBlocker = bookingActivationBlocker();
+            els.bookingReadyNote.textContent = state.settings.bookingEnabled
+                ? 'Online requests are open. Clients only see available appointment times.'
+                : activationBlocker || 'Your schedule and appointment protection are ready. You can open or pause online requests here.';
             els.lockMigrationMessage.textContent = state.legacyBookingCount
                 ? `${state.legacyBookingCount} existing appointment${state.legacyBookingCount === 1 ? '' : 's'} still need protection.`
                 : (state.settings.lockProtectionReady ? 'Existing appointments are protected.' : 'Run the protection setup once before enabling bookings.');
-            const canEnable = state.loaded && state.settings.lockProtectionReady && state.legacyBookingCount === 0 && isScheduleReady(state.settings);
-            els.bookingEnabledToggle.disabled = !state.settings.bookingEnabled && !canEnable;
-            els.saveBookingEnabled.disabled = !state.settings.bookingEnabled && !canEnable;
+            const dataReady = state.settingsLoaded && !state.settingsError && state.loaded && !state.error;
+            els.bookingEnabledToggle.disabled = !dataReady;
+            els.saveBookingEnabled.disabled = !dataReady;
 
-            if (!state.loaded) {
-                setSettingsNotice('Loading existing appointments before enabling booking protection…');
-            } else if (!state.settings.lockProtectionReady) {
-                setSettingsNotice('Review the starter service lengths, set your weekly hours, then protect your existing appointments before enabling online bookings.');
+            if (!dataReady) {
+                const message = state.settingsError
+                    ? 'Firebase denied access to settings. Publish the updated database rules, then reload.'
+                    : state.error
+                        ? 'Firebase denied access to appointments. Publish the updated database rules, then reload.'
+                        : 'Loading appointment data and settings before you can change booking status…';
+                setSettingsNotice(message, state.settingsError || state.error ? 'error' : '');
+            } else if (!state.settings.lockProtectionReady || state.legacyBookingCount > 0) {
+                setSettingsNotice(activationBlocker || 'Protect existing appointments before enabling online bookings.');
             } else if (!isScheduleReady(state.settings)) {
-                setSettingsNotice('Your booking slots are protected. Add at least one open day and an active service length before enabling online requests.');
+                setSettingsNotice('Choose at least one open day and check that each visible service has an appointment length before enabling online requests.');
             } else if (state.settings.bookingEnabled) {
                 setSettingsNotice('Online bookings are open. Clients only see times that fit your hours and available service length.', 'success');
             } else {
@@ -567,6 +571,18 @@
                 service.active !== false && Number(service.durationMinutes) >= 15 && Number(service.durationMinutes) <= 480
             );
             return hasOpenDay && hasService;
+        }
+
+        function bookingActivationBlocker() {
+            if (!state.settingsLoaded || state.settingsError) return 'Publish the Firebase rules before changing online booking settings.';
+            if (state.error) return 'Firebase denied access to appointments. Publish the updated database rules first.';
+            if (!state.loaded) return 'Wait for the appointments to load before changing online booking settings.';
+            if (state.legacyBookingCount > 0) {
+                return `Protect ${state.legacyBookingCount} existing appointment${state.legacyBookingCount === 1 ? '' : 's'} first.`;
+            }
+            if (!state.settings.lockProtectionReady) return 'Protect existing appointments before enabling online bookings.';
+            if (!isScheduleReady(state.settings)) return 'Set at least one open day and an active service length first.';
+            return '';
         }
 
         function timeToMinutes(value) {
@@ -1058,7 +1074,11 @@
         els.saveHours.addEventListener('click', async () => {
             try {
                 const hours = collectHours();
-                await update(ref(db, 'settings'), { hours });
+                const updates = { hours };
+                if (state.loaded && !state.error && state.bookings.length === 0 && !state.settings.lockProtectionReady) {
+                    updates.lockProtectionReady = true;
+                }
+                await update(ref(db, 'settings'), updates);
                 setSettingsNotice('Opening hours saved. Existing appointments remain reserved, even if you later change your hours.', 'success');
             } catch (error) {
                 setSettingsNotice(error.message || 'Could not save your opening hours.', 'error');
@@ -1112,7 +1132,11 @@
         els.saveServices.addEventListener('click', async () => {
             try {
                 const services = collectServices();
-                await update(ref(db, 'settings'), { services });
+                const updates = { services };
+                if (state.loaded && !state.error && state.bookings.length === 0 && !state.settings.lockProtectionReady) {
+                    updates.lockProtectionReady = true;
+                }
+                await update(ref(db, 'settings'), updates);
                 setSettingsNotice('Service menu, prices and appointment lengths saved.', 'success');
             } catch (error) {
                 setSettingsNotice(error.message || 'Could not save the service menu.', 'error');
@@ -1140,10 +1164,10 @@
 
         els.saveBookingEnabled.addEventListener('click', async () => {
             const enabled = els.bookingEnabledToggle.checked;
-            if (enabled && (!state.loaded || state.legacyBookingCount > 0 || !state.settings.lockProtectionReady || !isScheduleReady(state.settings))) {
+            const blocker = enabled ? bookingActivationBlocker() : '';
+            if (blocker) {
                 els.bookingEnabledToggle.checked = false;
-                renderSettings();
-                setSettingsNotice('Protect existing appointments, save at least one open day, and check active service lengths before enabling online bookings.', 'error');
+                setSettingsNotice(blocker, 'error');
                 return;
             }
 

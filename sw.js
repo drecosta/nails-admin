@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bb-admin-pwa-v5';
+const CACHE_NAME = 'bb-admin-pwa-v6';
 const SCOPE = self.registration.scope;
 
 const CORE_ASSETS = [
